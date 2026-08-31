@@ -1,0 +1,8 @@
+{
+  "name": "EduPay Sekolah - Sistem Pembayaran \u0026 Notifikasi Tagihan Otomatis",
+  "description": "Aplikasi manajemen pembayaran SPP dan tagihan sekolah terpadu dengan notifikasi otomatis ke WhatsApp \u0026 Email orang tua siswa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
