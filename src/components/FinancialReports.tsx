@@ -205,7 +205,7 @@ export const FinancialReports: React.FC = () => {
         'Uraian Tagihan': inv.title,
         'Periode': inv.period,
         'Batas Jatuh Tempo': inv.dueDate,
-        'Nominal Tagihan (Rp)': inv.nominal,
+        'Nominal Tagihan (Rp)': inv.amount,
         'Diskon Beasiswa (Rp)': inv.discountAmount || 0,
         'Total Akhir (Rp)': inv.finalAmount,
         'Sudah Dibayar (Rp)': inv.paidAmount || 0,
@@ -292,7 +292,7 @@ export const FinancialReports: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             onClick={() => {
-              downloadBackupFile(`EduPay_Backup_Financial_${schoolProfile.name.replace(/\s+/g, '_')}_${Date.now()}.json`);
+              downloadBackupFile('FINANCIAL_ONLY', `EduPay_Backup_Financial_${schoolProfile.name.replace(/\s+/g, '_')}_${Date.now()}.json`);
               confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
             }}
             className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider rounded-xl shadow-xl hover:shadow-blue-600/30 transition-all cursor-pointer"

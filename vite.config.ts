@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: 'https://ihhzah-collab.github.io/SPP/',
+    base: './',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

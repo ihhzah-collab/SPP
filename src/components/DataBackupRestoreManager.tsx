@@ -86,7 +86,7 @@ export const DataBackupRestoreManager: React.FC<DataBackupRestoreManagerProps> =
   const handleDownloadBackup = () => {
     try {
       const fileName = `EduPay_Backup_${schoolProfile.name.replace(/\s+/g, '_')}_${backupScope}_${Date.now()}.json`;
-      downloadBackupFile(fileName);
+      downloadBackupFile(backupScope, fileName);
       onShowToast('success', `Berkas cadangan berhasil diunduh (${fileName})`);
       confetti({
         particleCount: 50,
@@ -101,7 +101,8 @@ export const DataBackupRestoreManager: React.FC<DataBackupRestoreManagerProps> =
   // Handle Copy Raw JSON to Clipboard
   const handleCopyJSON = () => {
     try {
-      const jsonStr = exportBackupJSON();
+      const backupData = exportBackupJSON(backupScope);
+      const jsonStr = JSON.stringify(backupData, null, 2);
       navigator.clipboard.writeText(jsonStr);
       setIsCopied(true);
       onShowToast('success', 'Data cadangan JSON disalin ke papan klip');
@@ -471,7 +472,7 @@ export const DataBackupRestoreManager: React.FC<DataBackupRestoreManagerProps> =
                       </span>
                     </div>
                     <span className="text-[10px] font-mono text-zinc-400">
-                      {parsedBackup.metadata?.exportedAt ? formatTanggalIndo(parsedBackup.metadata.exportedAt) : 'Format EduPay'}
+                      {parsedBackup.metadata?.exportDate ? formatTanggalIndo(parsedBackup.metadata.exportDate) : 'Format EduPay'}
                     </span>
                   </div>
 

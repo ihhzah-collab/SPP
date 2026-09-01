@@ -178,61 +178,41 @@ const STORAGE_KEYS = {
   ADMIN_AUTH: 'edupay_admin_session_auth_v1',
 };
 
+// Resilient parsing helper to prevent blank screen crashes from corrupt/outdated localStorage
+function safeGetJSON<T>(key: string, fallback: T): T {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return fallback;
+    const saved = localStorage.getItem(key);
+    if (!saved || saved === 'undefined' || saved === 'null') return fallback;
+    const parsed = JSON.parse(saved);
+    return parsed ?? fallback;
+  } catch (err) {
+    console.warn(`[EduPay] Failed to parse localStorage key "${key}", using defaults:`, err);
+    return fallback;
+  }
+}
+
 export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Load from localStorage or seed
-  const [students, setStudents] = useState<Student[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.STUDENTS);
-    return saved ? JSON.parse(saved) : initialStudents;
-  });
-
-  const [classes, setClasses] = useState<SchoolClass[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.CLASSES);
-    return saved ? JSON.parse(saved) : initialClasses;
-  });
-
-  const [scholarships, setScholarships] = useState<ScholarshipScheme[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.SCHOLARSHIPS);
-    return saved ? JSON.parse(saved) : initialScholarships;
-  });
-
-  const [feeCategories, setFeeCategories] = useState<FeeCategory[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.FEES);
-    return saved ? JSON.parse(saved) : initialFeeCategories;
-  });
-
-  const [invoices, setInvoices] = useState<Invoice[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.INVOICES);
-    return saved ? JSON.parse(saved) : initialInvoices;
-  });
-
-  const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
-    return saved ? JSON.parse(saved) : initialPaymentRecords;
-  });
-
-  const [notificationLogs, setNotificationLogs] = useState<NotificationLog[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS);
-    return saved ? JSON.parse(saved) : initialNotificationLogs;
-  });
-
-  const [autoReminderRules, setAutoReminderRules] = useState<AutoReminderRule[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.RULES);
-    return saved ? JSON.parse(saved) : initialAutoReminderRules;
-  });
-
-  const [schoolProfile, setSchoolProfile] = useState<SchoolProfile>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.PROFILE);
-    return saved ? JSON.parse(saved) : initialSchoolProfile;
-  });
-
-  const [adminAccount, setAdminAccount] = useState<AdminAccount>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.ADMIN);
-    return saved ? JSON.parse(saved) : initialAdminAccount;
-  });
+  // Load from localStorage or seed with safe fallback
+  const [students, setStudents] = useState<Student[]>(() => safeGetJSON(STORAGE_KEYS.STUDENTS, initialStudents));
+  const [classes, setClasses] = useState<SchoolClass[]>(() => safeGetJSON(STORAGE_KEYS.CLASSES, initialClasses));
+  const [scholarships, setScholarships] = useState<ScholarshipScheme[]>(() => safeGetJSON(STORAGE_KEYS.SCHOLARSHIPS, initialScholarships));
+  const [feeCategories, setFeeCategories] = useState<FeeCategory[]>(() => safeGetJSON(STORAGE_KEYS.FEES, initialFeeCategories));
+  const [invoices, setInvoices] = useState<Invoice[]>(() => safeGetJSON(STORAGE_KEYS.INVOICES, initialInvoices));
+  const [paymentRecords, setPaymentRecords] = useState<PaymentRecord[]>(() => safeGetJSON(STORAGE_KEYS.PAYMENTS, initialPaymentRecords));
+  const [notificationLogs, setNotificationLogs] = useState<NotificationLog[]>(() => safeGetJSON(STORAGE_KEYS.NOTIFICATIONS, initialNotificationLogs));
+  const [autoReminderRules, setAutoReminderRules] = useState<AutoReminderRule[]>(() => safeGetJSON(STORAGE_KEYS.RULES, initialAutoReminderRules));
+  const [schoolProfile, setSchoolProfile] = useState<SchoolProfile>(() => safeGetJSON(STORAGE_KEYS.PROFILE, initialSchoolProfile));
+  const [adminAccount, setAdminAccount] = useState<AdminAccount>(() => safeGetJSON(STORAGE_KEYS.ADMIN, initialAdminAccount));
 
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
-    const saved = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH);
-    return saved === 'true';
+    try {
+      if (typeof window === 'undefined' || !window.sessionStorage) return false;
+      const saved = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH);
+      return saved === 'true';
+    } catch {
+      return false;
+    }
   });
 
   // UI state

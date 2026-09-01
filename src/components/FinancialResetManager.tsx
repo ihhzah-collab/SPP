@@ -434,8 +434,9 @@ export const FinancialResetManager: React.FC<FinancialResetManagerProps> = ({ on
                 ],
                 onExecute: () =>
                   resetFinancialData({
-                    target: periodActionType === 'PAYMENTS_ONLY' ? 'PAYMENTS_ONLY' : 'INVOICES_AND_PAYMENTS',
-                    period: selectedPeriod,
+                    resetInvoices: periodActionType !== 'PAYMENTS_ONLY',
+                    resetPaymentsOnly: periodActionType === 'PAYMENTS_ONLY',
+                    filterPeriod: selectedPeriod,
                   }),
               });
             }}
@@ -479,7 +480,7 @@ export const FinancialResetManager: React.FC<FinancialResetManagerProps> = ({ on
                   className="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-700 rounded-xl text-white font-bold text-xs focus:outline-hidden focus:border-emerald-500"
                 >
                   {feeCategories.map(cat => {
-                    const count = invoices.filter(i => i.categoryCode === cat.code).length;
+                    const count = invoices.filter(i => i.feeCategoryId === cat.id || i.feeCategoryId === cat.code).length;
                     return (
                       <option key={cat.code} value={cat.code}>
                         [{cat.code}] {cat.name} ({count} tagihan)
@@ -527,7 +528,7 @@ export const FinancialResetManager: React.FC<FinancialResetManagerProps> = ({ on
           <button
             onClick={() => {
               if (!selectedCategoryCode) return;
-              const catInvs = invoices.filter(i => i.categoryCode === selectedCategoryCode);
+              const catInvs = invoices.filter(i => i.feeCategoryId === selectedCategoryCode || i.feeCategoryId === feeCategories.find(c => c.code === selectedCategoryCode)?.id);
               const catName = feeCategories.find(c => c.code === selectedCategoryCode)?.name || selectedCategoryCode;
               triggerResetPrompt({
                 title: `Reset Kategori: ${catName}`,
@@ -547,12 +548,13 @@ export const FinancialResetManager: React.FC<FinancialResetManagerProps> = ({ on
                 ],
                 onExecute: () =>
                   resetFinancialData({
-                    target: categoryActionType === 'PAYMENTS_ONLY' ? 'PAYMENTS_ONLY' : 'INVOICES_AND_PAYMENTS',
-                    categoryCode: selectedCategoryCode,
+                    resetInvoices: categoryActionType !== 'PAYMENTS_ONLY',
+                    resetPaymentsOnly: categoryActionType === 'PAYMENTS_ONLY',
+                    filterCategoryId: selectedCategoryCode,
                   }),
               });
             }}
-            disabled={!selectedCategoryCode || invoices.filter(i => i.categoryCode === selectedCategoryCode).length === 0}
+            disabled={!selectedCategoryCode || invoices.filter(i => i.feeCategoryId === selectedCategoryCode || i.feeCategoryId === feeCategories.find(c => c.code === selectedCategoryCode)?.id).length === 0}
             className="w-full py-3 bg-emerald-600/20 hover:bg-emerald-600/30 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-300 border border-emerald-500/40 text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             <CreditCard className="w-4 h-4" />
