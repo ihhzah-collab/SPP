@@ -156,6 +156,15 @@ interface SchoolContextType {
   resetNotificationLogsOnly: () => { success: boolean; message: string };
   resetAllData: () => void;
 
+  // Persistence & Sync
+  lastSavedAt: string;
+  forceSaveAll: () => void;
+
+  // Theming (Tema Cerah / Tema Gelap)
+  theme: 'light' | 'dark';
+  setTheme: (theme: 'light' | 'dark') => void;
+  toggleTheme: () => void;
+
   // Backup & Restore
   exportBackupJSON: (scope?: 'ALL' | 'FINANCIAL_ONLY' | 'MASTER_ONLY') => EduPayBackupData;
   downloadBackupFile: (scope?: 'ALL' | 'FINANCIAL_ONLY' | 'MASTER_ONLY', customFileName?: string) => void;
@@ -176,6 +185,11 @@ const STORAGE_KEYS = {
   PROFILE: 'edupay_profile_v1',
   ADMIN: 'edupay_admin_account_v1',
   ADMIN_AUTH: 'edupay_admin_session_auth_v1',
+  CURRENT_ROLE: 'edupay_current_role_v1',
+  ACTIVE_TAB: 'edupay_active_admin_tab_v1',
+  PARENT_STUDENT: 'edupay_parent_student_id_v1',
+  LAST_SAVED: 'edupay_last_saved_at_v1',
+  THEME: 'edupay_theme_v1',
 };
 
 // Resilient parsing helper to prevent blank screen crashes from corrupt/outdated localStorage
@@ -207,21 +221,72 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
     try {
-      if (typeof window === 'undefined' || !window.sessionStorage) return false;
-      const saved = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH);
-      return saved === 'true';
+      if (typeof window === 'undefined') return false;
+      const session = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH);
+      if (session === 'true') return true;
+      const local = localStorage.getItem(STORAGE_KEYS.ADMIN_AUTH);
+      return local === 'true';
     } catch {
       return false;
     }
   });
 
-  // UI state
-  const [currentRole, setCurrentRole] = useState<'ADMIN' | 'PARENT'>('ADMIN');
-  const [activeAdminTab, setActiveAdminTab] = useState<'DASHBOARD' | 'INVOICES' | 'POS' | 'STUDENTS' | 'NOTIFICATIONS' | 'REPORTS' | 'SETTINGS'>('DASHBOARD');
-  const [selectedParentStudentId, setSelectedParentStudentId] = useState<string>(initialStudents[0]?.id || '');
+  // UI state with persistence across page reloads / redeployments
+  const [currentRole, setCurrentRole] = useState<'ADMIN' | 'PARENT'>(() => {
+    const saved = safeGetJSON<'ADMIN' | 'PARENT'>(STORAGE_KEYS.CURRENT_ROLE, 'ADMIN');
+    return saved === 'PARENT' ? 'PARENT' : 'ADMIN';
+  });
+  const [activeAdminTab, setActiveAdminTab] = useState<'DASHBOARD' | 'INVOICES' | 'POS' | 'STUDENTS' | 'NOTIFICATIONS' | 'REPORTS' | 'SETTINGS'>(() => {
+    return safeGetJSON(STORAGE_KEYS.ACTIVE_TAB, 'DASHBOARD');
+  });
+  const [selectedParentStudentId, setSelectedParentStudentId] = useState<string>(() => {
+    return safeGetJSON(STORAGE_KEYS.PARENT_STUDENT, initialStudents[0]?.id || '');
+  });
   const [selectedReceiptData, setSelectedReceiptData] = useState<{ invoice: Invoice; student: Student; payment?: PaymentRecord } | null>(null);
   const [phoneSimulatorData, setPhoneSimulatorData] = useState<NotificationLog | null>(null);
   const [activeAutomatedBatch, setActiveAutomatedBatch] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<string>(() => {
+    return safeGetJSON(STORAGE_KEYS.LAST_SAVED, new Date().toISOString());
+  });
+  const [theme, setThemeState] = useState<'light' | 'dark'>(() => {
+    const saved = safeGetJSON<'light' | 'dark'>(STORAGE_KEYS.THEME, 'light');
+    return saved === 'dark' ? 'dark' : 'light';
+  });
+
+  const setTheme = (newTheme: 'light' | 'dark') => {
+    setThemeState(newTheme);
+    try {
+      localStorage.setItem(STORAGE_KEYS.THEME, JSON.stringify(newTheme));
+    } catch {
+      // ignore
+    }
+  };
+
+  const toggleTheme = () => {
+    setTheme(theme === 'light' ? 'dark' : 'light');
+  };
+
+  useEffect(() => {
+    try {
+      const root = document.documentElement;
+      if (theme === 'light') {
+        root.classList.add('theme-light');
+        root.classList.remove('theme-dark');
+        root.setAttribute('data-theme', 'light');
+        document.body.classList.add('theme-light');
+        document.body.classList.remove('theme-dark');
+      } else {
+        root.classList.add('theme-dark');
+        root.classList.remove('theme-light');
+        root.setAttribute('data-theme', 'dark');
+        document.body.classList.add('theme-dark');
+        document.body.classList.remove('theme-light');
+      }
+      localStorage.setItem(STORAGE_KEYS.THEME, JSON.stringify(theme));
+    } catch (err) {
+      console.warn('[EduPay] Failed to apply theme:', err);
+    }
+  }, [theme]);
 
   // Synchronous Refs to prevent stale closure issues in async callbacks / timeouts
   const studentsRef = useRef(students);
@@ -240,30 +305,67 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   autoReminderRulesRef.current = autoReminderRules;
   const schoolProfileRef = useRef(schoolProfile);
   schoolProfileRef.current = schoolProfile;
+  const adminAccountRef = useRef(adminAccount);
+  adminAccountRef.current = adminAccount;
 
-  // Sync to localStorage
+  // Helper to record save timestamp
+  const markSaved = () => {
+    const nowIso = new Date().toISOString();
+    setLastSavedAt(nowIso);
+    try {
+      localStorage.setItem(STORAGE_KEYS.LAST_SAVED, JSON.stringify(nowIso));
+    } catch {
+      // ignore
+    }
+  };
+
+  // Immediate Force Save function
+  const forceSaveAll = () => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(studentsRef.current));
+      localStorage.setItem(STORAGE_KEYS.CLASSES, JSON.stringify(classesRef.current));
+      localStorage.setItem(STORAGE_KEYS.SCHOLARSHIPS, JSON.stringify(scholarshipsRef.current));
+      localStorage.setItem(STORAGE_KEYS.FEES, JSON.stringify(feeCategoriesRef.current));
+      localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(invoicesRef.current));
+      localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(paymentRecordsRef.current));
+      localStorage.setItem(STORAGE_KEYS.RULES, JSON.stringify(autoReminderRulesRef.current));
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(schoolProfileRef.current));
+      localStorage.setItem(STORAGE_KEYS.ADMIN, JSON.stringify(adminAccountRef.current));
+      markSaved();
+    } catch (e) {
+      console.warn('[EduPay] Force save encountered an issue:', e);
+    }
+  };
+
+  // Sync state to localStorage immediately upon changes
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(students));
+    markSaved();
   }, [students]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.CLASSES, JSON.stringify(classes));
+    markSaved();
   }, [classes]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.SCHOLARSHIPS, JSON.stringify(scholarships));
+    markSaved();
   }, [scholarships]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.FEES, JSON.stringify(feeCategories));
+    markSaved();
   }, [feeCategories]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(invoices));
+    markSaved();
   }, [invoices]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(paymentRecords));
+    markSaved();
   }, [paymentRecords]);
 
   useEffect(() => {
@@ -272,19 +374,46 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.RULES, JSON.stringify(autoReminderRules));
+    markSaved();
   }, [autoReminderRules]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(schoolProfile));
+    markSaved();
   }, [schoolProfile]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.ADMIN, JSON.stringify(adminAccount));
+    markSaved();
   }, [adminAccount]);
 
   useEffect(() => {
     sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, isAdminAuthenticated ? 'true' : 'false');
+    localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, isAdminAuthenticated ? 'true' : 'false');
   }, [isAdminAuthenticated]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.CURRENT_ROLE, JSON.stringify(currentRole));
+  }, [currentRole]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, JSON.stringify(activeAdminTab));
+  }, [activeAdminTab]);
+
+  useEffect(() => {
+    if (selectedParentStudentId) {
+      localStorage.setItem(STORAGE_KEYS.PARENT_STUDENT, JSON.stringify(selectedParentStudentId));
+    }
+  }, [selectedParentStudentId]);
+
+  // Window beforeunload safeguard
+  useEffect(() => {
+    const handleUnload = () => {
+      forceSaveAll();
+    };
+    window.addEventListener('beforeunload', handleUnload);
+    return () => window.removeEventListener('beforeunload', handleUnload);
+  }, []);
 
   // Automated Status Evaluator (mark overdue if dueDate < today and not paid)
   useEffect(() => {
@@ -1432,6 +1561,11 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         downloadBackupFile,
         restoreBackupJSON,
         resetAllData,
+        lastSavedAt,
+        forceSaveAll,
+        theme,
+        setTheme,
+        toggleTheme,
       }}
     >
       {children}

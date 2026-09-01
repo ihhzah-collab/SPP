@@ -57,6 +57,33 @@ git push -u origin main
 
 ---
 
+## 💾 Penyimpanan Data Otomatis & Keamanan Data (Persistence)
+
+1. **Penyimpanan Otomatis (Auto-Save Local Storage):**
+   - Setiap kali Anda menambah siswa, mencetak kuitansi, mengubah tarif SPP, menginput pembayaran kasir, atau memperbarui pengaturan sekolah, **semua perubahan langsung otomatis tersimpan** di penyimpanan lokal browser (*LocalStorage Engine v2*).
+   - Perubahan data **tidak akan hilang** meskipun aplikasi di-refresh, browser ditutup, atau aplikasi di-redeploy ke versi baru pada domain yang sama.
+
+2. **Pencadangan & Pemindahan Data Antar Perangkat / Domain:**
+   - Untuk memindahkan database ke laptop lain atau domain baru:
+     - Buka menu **Pengaturan** > **Cadangkan & Pulihkan (Backup & Restore)** atau klik tombol **"Cadangkan Data"** di bagian atas navbar.
+     - Klik **"Unduh Cadangan JSON"**.
+     - Di domain/perangkat baru, unggah berkas `.json` tersebut melalui menu **Pulihkan Data**.
+
+3. **Menyimpan Perubahan Kode ke Repositori (Git & Deployment):**
+   Setiap kali melakukan pembaruan kode dan ingin mengunggahnya ke hosting / GitHub Actions / Vercel:
+   ```bash
+   # 1. Tandai semua berkas perubahan
+   git add .
+
+   # 2. Buat catatan commit
+   git commit -m "feat: simpan perubahan terbaru dan update konfigurasi"
+
+   # 3. Kirim (push) ke GitHub untuk memicu auto-deploy
+   git push origin main
+   ```
+
+---
+
 ## 💻 Menjalankan di Komputer Lokal (Localhost)
 
 Pastikan telah terpasang **Node.js (v18+)**:

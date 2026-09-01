@@ -12,7 +12,92 @@
   }
 }
 
-/* Custom scrollbar for dark theme */
+/* ==========================================================================
+   TEMA CERAH (LIGHT THEME) STYLES & TOKEN OVERRIDES
+   ========================================================================== */
+html.theme-light,
+body.theme-light,
+[data-theme="light"] {
+  --color-zinc-950: #ffffff;
+  --color-zinc-900: #ffffff;
+  --color-zinc-850: #f8fafc;
+  --color-zinc-800: #f1f5f9;
+  --color-zinc-750: #e2e8f0;
+  --color-zinc-700: #cbd5e1;
+  --color-zinc-600: #94a3b8;
+  --color-zinc-500: #64748b;
+  --color-zinc-400: #475569;
+  --color-zinc-300: #334155;
+  --color-zinc-200: #1e293b;
+  --color-zinc-100: #0f172a;
+  --color-zinc-50: #020617;
+  color-scheme: light;
+}
+
+body.theme-light {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Light Theme Card & Container Overrides */
+.theme-light .bg-\[\#141414\],
+.theme-light .bg-\[\#0A0A0A\],
+.theme-light .bg-\[\#121212\],
+.theme-light .bg-\[\#0E0E0E\],
+.theme-light .bg-\[\#111111\] {
+  background-color: #ffffff !important;
+}
+
+.theme-light .border-zinc-800,
+.theme-light .border-zinc-850,
+.theme-light .border-zinc-750 {
+  border-color: #e2e8f0 !important;
+}
+
+.theme-light .border-zinc-700 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Light Theme Hero Gradients */
+.theme-light .bg-gradient-to-br.from-zinc-900,
+.theme-light .bg-gradient-to-r.from-zinc-900 {
+  background: linear-gradient(135deg, #eef2ff 0%, #ffffff 50%, #f1f5f9 100%) !important;
+  border-color: #e0e7ff !important;
+  color: #0f172a !important;
+}
+
+.theme-light .bg-gradient-to-br.from-zinc-900 p,
+.theme-light .bg-gradient-to-br.from-zinc-900 span {
+  color: inherit;
+}
+
+/* Form Inputs in Light Mode */
+.theme-light input:not([type="checkbox"]):not([type="radio"]),
+.theme-light select,
+.theme-light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.theme-light input::placeholder,
+.theme-light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Light Theme Scrollbars */
+.theme-light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.theme-light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.theme-light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Dark theme scrollbar defaults */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -27,3 +112,4 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #3F3F46;
 }
+

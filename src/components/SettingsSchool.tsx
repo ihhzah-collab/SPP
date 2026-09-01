@@ -39,6 +39,8 @@ import {
   X,
   Database,
   RotateCcw,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { formatRupiah, formatTanggalIndo, formatWaktuIndo } from '../utils/formatters';
 import { BankAccount, FeeCategory, FeeCategoryCode, ScholarshipScheme, SchoolClass } from '../types';
@@ -71,6 +73,9 @@ export const SettingsSchool: React.FC = () => {
     changeAdminPassword,
     updateAdminProfile,
     resetAllData,
+    theme,
+    setTheme,
+    toggleTheme,
   } = useSchool();
 
   // Active Tab
@@ -1435,6 +1440,57 @@ export const SettingsSchool: React.FC = () => {
                   </div>
                 </div>
               </form>
+
+              {/* Theme / Appearance Preference Card */}
+              <div className="bg-[#141414] p-6 rounded-3xl border border-zinc-800 shadow-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+                  <div>
+                    <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+                      {theme === 'light' ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+                      <span>Tema Tampilan Aplikasi</span>
+                    </h3>
+                    <p className="text-xs text-zinc-400 mt-0.5">Pilih mode tampilan tema cerah atau tema gelap</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setTheme('light')}
+                    className={`p-4 rounded-2xl border flex items-center gap-3.5 transition-all text-left cursor-pointer ${
+                      theme === 'light'
+                        ? 'bg-amber-500/10 border-amber-500 text-amber-900 ring-2 ring-amber-400'
+                        : 'bg-zinc-900/60 border-zinc-800 text-zinc-300 hover:bg-zinc-800'
+                    }`}
+                  >
+                    <div className={`p-2.5 rounded-xl ${theme === 'light' ? 'bg-amber-500 text-white' : 'bg-zinc-800 text-zinc-400'}`}>
+                      <Sun className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black uppercase tracking-tight">Tema Cerah (Light)</h4>
+                      <p className="text-[11px] text-zinc-500 font-medium">Latar putih bersih, ideal untuk siang hari & kuitansi</p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setTheme('dark')}
+                    className={`p-4 rounded-2xl border flex items-center gap-3.5 transition-all text-left cursor-pointer ${
+                      theme === 'dark'
+                        ? 'bg-indigo-500/15 border-indigo-500 text-white ring-2 ring-indigo-500'
+                        : 'bg-zinc-900/60 border-zinc-800 text-zinc-400 hover:bg-zinc-800'
+                    }`}
+                  >
+                    <div className={`p-2.5 rounded-xl ${theme === 'dark' ? 'bg-indigo-600 text-white' : 'bg-zinc-800 text-zinc-400'}`}>
+                      <Moon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black uppercase tracking-tight">Tema Gelap (Dark)</h4>
+                      <p className="text-[11px] text-zinc-500 font-medium">Latar hitam elegan, nyaman di mata & hemat daya</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
