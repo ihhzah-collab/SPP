@@ -96,10 +96,12 @@ export interface Invoice {
   invoiceNumber: string; // e.g. "INV-202608-001"
   studentId: string;
   feeCategoryId: string;
+  categoryCode?: string; // Optional legacy alias for feeCategoryId
   title: string; // e.g. "SPP Bulan Agustus 2026"
   period: string; // e.g. "Agustus 2026"
   academicYear: string;
   amount: number;
+  nominal?: number; // Optional legacy alias for amount
   discountAmount: number;
   finalAmount: number; // amount - discountAmount
   paidAmount: number;
@@ -218,6 +220,7 @@ export interface EduPayBackupMetadata {
   appName: string;
   version: string;
   exportDate: string;
+  exportedAt?: string; // Standardized legacy/convenience alias for exportDate
   exportedBy: string;
   schoolName: string;
   schoolNpsn: string;

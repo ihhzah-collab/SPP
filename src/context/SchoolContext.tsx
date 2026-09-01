@@ -1202,6 +1202,7 @@ export const SchoolProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       appName: 'EduPay School Financial Management System',
       version: '2.0.0',
       exportDate: new Date().toISOString(),
+      exportedAt: new Date().toISOString(),
       exportedBy: adminAccount.fullName || 'Administrator Tata Usaha',
       schoolName: schoolProfile.name,
       schoolNpsn: schoolProfile.npsn,
